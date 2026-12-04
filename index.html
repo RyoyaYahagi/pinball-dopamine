@@ -529,6 +529,8 @@
       ];
       this.buffers = new Map();
       this.loadingStarted = false;
+      this.activeNodes = new Set();
+      this.idleSuspendTimer = null;
       this.sfxManifest = {
         bumper: 'sfx/bumper.wav',
         flipper: 'sfx/flipper.wav',
@@ -571,26 +573,69 @@
       });
     }
 
+    wake(holdMs = 2400) {
+      if (!this.ctx || !this.enabled) return;
+      if (this.idleSuspendTimer) {
+        clearTimeout(this.idleSuspendTimer);
+        this.idleSuspendTimer = null;
+      }
+      if (this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+      this.idleSuspendTimer = setTimeout(() => {
+        this.idleSuspendTimer = null;
+        if (this.ctx && this.ctx.state === 'running' && this.activeNodes.size === 0) {
+          this.ctx.suspend().catch(() => {});
+        }
+      }, Math.max(800, holdMs));
+    }
+
+    trackNode(node) {
+      this.activeNodes.add(node);
+      node.onended = () => {
+        this.activeNodes.delete(node);
+      };
+    }
+
+    stopAll(suspendNow = true) {
+      this.feverNoteTimer = 0;
+      if (this.idleSuspendTimer) {
+        clearTimeout(this.idleSuspendTimer);
+        this.idleSuspendTimer = null;
+      }
+      for (const node of this.activeNodes) {
+        try { node.stop(); } catch (_) {}
+        try { node.disconnect(); } catch (_) {}
+      }
+      this.activeNodes.clear();
+      if (suspendNow && this.ctx && this.ctx.state === 'running') {
+        this.ctx.suspend().catch(() => {});
+      }
+    }
+
     playSample(key, x = PLAY_CX, volume = 0.85, playbackRate = 1.0) {
       if (!this.enabled || !this.ctx) return false;
       const buf = this.buffers.get(key);
       if (!buf) return false;
-      const now = this.ctx.currentTime;
       const rate = Math.max(0.55, Math.min(2.3, playbackRate));
       const dur = buf.duration / rate;
+      this.wake(Math.ceil(dur * 1000) + 1800);
+      const now = this.ctx.currentTime;
       const dest = this.createPanNode(x, dur + 0.15);
       const srcNode = this.ctx.createBufferSource();
       srcNode.buffer = buf;
+      srcNode.loop = false;
       srcNode.playbackRate.setValueAtTime(rate, now);
       const gain = this.ctx.createGain();
       gain.gain.setValueAtTime(Math.max(0.05, Math.min(1.5, volume)), now);
       srcNode.connect(gain);
       gain.connect(dest);
+      this.trackNode(srcNode);
       srcNode.start(now);
       return true;
     }
 
-    init() {
+    init(keepSuspended = false) {
       if (!this.ctx) {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtx) return;
@@ -600,10 +645,14 @@
         this.compressor = this.master;
         this.master.connect(this.ctx.destination);
       }
-      if (this.ctx && this.ctx.state === 'suspended') {
-        this.ctx.resume().catch(() => {});
-      }
       this.preloadBuffers();
+      if (keepSuspended) {
+        if (this.ctx && this.ctx.state === 'running') {
+          this.ctx.suspend().catch(() => {});
+        }
+      } else {
+        this.wake(2000);
+      }
     }
 
     toggle() {
@@ -1099,12 +1148,13 @@
       this.feverNoteTimer -= realDt;
       if (this.feverNoteTimer <= 0) {
         this.feverNoteTimer = 0.115;
+        this.wake(1200);
         const freq = this.feverArp[this.feverStepIdx % this.feverArp.length];
         const panX = PLAY_LEFT + ((this.feverStepIdx % 8) / 7) * (PLAY_RIGHT - PLAY_LEFT);
         this.feverStepIdx++;
 
         const now = this.ctx.currentTime;
-        const dest = this.createPanNode(panX);
+        const dest = this.createPanNode(panX, 0.18);
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
         osc.type = 'triangle';
@@ -1114,6 +1164,7 @@
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.105);
         osc.connect(gain);
         gain.connect(dest);
+        this.trackNode(osc);
         osc.start(now);
         osc.stop(now + 0.11);
       }
@@ -1196,7 +1247,8 @@
 
       const clampedInt = Math.max(0.06, Math.min(1, intensity));
       if (clampedInt < 0.2) return;
-      const dest = this.createPanNode(x);
+      this.wake(1500);
+      const dest = this.createPanNode(x, 0.15);
 
       const osc = this.ctx.createOscillator();
       const gain = this.ctx.createGain();
@@ -1217,7 +1269,7 @@
       const step = Math.floor(pull * 10);
       if (step === this.lastTickPull) return;
       this.lastTickPull = step;
-
+      this.wake(1500);
       const now = this.ctx.currentTime;
       const dest = this.createPanNode(385);
       const osc = this.ctx.createOscillator();
@@ -1751,6 +1803,13 @@
     return null;
   }
 
+  function hasActivePlayfieldBall() {
+    for (let i = 0; i < balls.length; i++) {
+      if (!balls[i].inLane) return true;
+    }
+    return false;
+  }
+
   function spawnBallInLane(autoLaunch = false) {
     balls.length = 0;
     const b = createBall(385, 668, 0, 0, true);
@@ -1770,7 +1829,8 @@
   }
 
   function startNewGame() {
-    audio.init();
+    audio.stopAll(true);
+    audio.init(true);
     state.mode = 'playing';
     state.pausedByHelp = false;
     state.score = 0;
@@ -2528,7 +2588,8 @@
   function update(realDt) {
     if (state.pausedByHelp) return;
 
-    audio.tickFeverLoop(realDt, state.mode === 'playing' && state.feverTimer > 0);
+    const activeInField = state.mode === 'playing' && hasActivePlayfieldBall();
+    audio.tickFeverLoop(realDt, activeInField && state.feverTimer > 0);
 
     // 9. Pulse Wave 120 BPM rhythm phase (2*PI every 0.5s)
     pulseWave.phase = (pulseWave.phase + realDt * Math.PI * 4) % (Math.PI * 2);
@@ -2620,27 +2681,29 @@
         if (laserPost.timer <= 0) laserPost.active = false;
       }
 
-      magnet.timer -= realDt;
-      magnet.pulse += realDt * 6;
-      if (magnet.phase === 'off' && magnet.timer <= 0) {
-        magnet.phase = 'warn';
-        magnet.timer = magnet.warnDuration;
-      } else if (magnet.phase === 'warn' && magnet.timer <= 0) {
-        magnet.phase = 'on';
-        magnet.timer = magnet.onDuration;
-        spawnRing(magnet.x, magnet.y, '#b45cff', 95, 3);
-        audio.playMagnetActivate(magnet.x);
-      } else if (magnet.phase === 'on') {
-        if (magnet.timer <= 0) {
-          magnet.phase = 'off';
-          magnet.timer = magnet.offDuration;
+      if (activeInField) {
+        magnet.timer -= realDt;
+        magnet.pulse += realDt * 6;
+        if (magnet.phase === 'off' && magnet.timer <= 0) {
+          magnet.phase = 'warn';
+          magnet.timer = magnet.warnDuration;
+        } else if (magnet.phase === 'warn' && magnet.timer <= 0) {
+          magnet.phase = 'on';
+          magnet.timer = magnet.onDuration;
+          spawnRing(magnet.x, magnet.y, '#b45cff', 95, 3);
+          audio.playMagnetActivate(magnet.x);
+        } else if (magnet.phase === 'on') {
+          if (magnet.timer <= 0) {
+            magnet.phase = 'off';
+            magnet.timer = magnet.offDuration;
+          }
         }
-      }
 
-      mysteryTarget.timer -= realDt;
-      if (mysteryTarget.timer <= 0) {
-        mysteryTarget.active = !mysteryTarget.active;
-        mysteryTarget.timer = mysteryTarget.active ? (9 + Math.random() * 4) : (7 + Math.random() * 6);
+        mysteryTarget.timer -= realDt;
+        if (mysteryTarget.timer <= 0) {
+          mysteryTarget.active = !mysteryTarget.active;
+          mysteryTarget.timer = mysteryTarget.active ? (9 + Math.random() * 4) : (7 + Math.random() * 6);
+        }
       }
 
       if (state.feverTimer > 0) {
@@ -3538,8 +3601,8 @@
 
   canvas.addEventListener('touchstart', (e) => {
     e.preventDefault();
-    audio.init();
     if (state.mode !== 'playing' || state.pausedByHelp) return;
+    audio.init();
 
     for (let i = 0; i < e.changedTouches.length; i++) {
       const t = e.changedTouches[i];
@@ -3593,8 +3656,8 @@
 
   let mouseRole = null;
   canvas.addEventListener('mousedown', (e) => {
-    audio.init();
     if (state.mode !== 'playing' || state.pausedByHelp) return;
+    audio.init();
     const pos = getTableCoords(e.clientX, e.clientY);
     if (isInPlungerTouchZone(pos.x, pos.y)) {
       mouseRole = 'plunger';
@@ -3629,7 +3692,7 @@
 
   window.addEventListener('keydown', (e) => {
     if (e.repeat) return;
-    audio.init();
+    if (state.mode === 'playing' && !state.pausedByHelp) audio.init();
     if (state.pausedByHelp) {
       if (e.code === 'Escape') closeHelp();
       return;
@@ -3667,6 +3730,7 @@
 
   function openHelp() {
     state.pausedByHelp = true;
+    audio.stopAll(true);
     helpOverlay.classList.remove('hidden');
   }
 
@@ -3684,8 +3748,8 @@
   closeHelpBtn.addEventListener('click', closeHelp);
 
   soundBtn.addEventListener('click', () => {
-    audio.init();
     const on = audio.toggle();
+    if (!on) audio.stopAll(true);
     soundBtn.textContent = on ? 'SFX' : 'MUTE';
   });
 
