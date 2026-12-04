@@ -214,36 +214,29 @@
     pointer-events: none;
   }
 
-  .title-badge {
-    font-size: 9.5px;
-    letter-spacing: 0.26em;
-    color: var(--cyan);
-    font-weight: 800;
-    margin-top: 2px;
-    margin-bottom: 2px;
-  }
-
   .overlay h1 {
-    font-size: 25px;
+    font-size: 28px;
     font-weight: 900;
     letter-spacing: 0.06em;
     background: linear-gradient(135deg, #ffffff 0%, var(--cyan) 45%, var(--pink) 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-    margin-bottom: 6px;
+    margin-top: 4px;
+    margin-bottom: 10px;
   }
 
   .result-box {
     display: none;
     flex-direction: column;
     gap: 4px;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 200, 55, 0.38);
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 200, 55, 0.42);
     border-radius: 12px;
-    padding: 8px 16px;
-    margin-bottom: 8px;
-    min-width: 230px;
+    padding: 10px 16px;
+    margin-bottom: 12px;
+    width: 100%;
+    max-width: 340px;
   }
 
   .result-box.show {
@@ -252,9 +245,9 @@
 
   .new-best {
     display: none;
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 900;
-    letter-spacing: 0.16em;
+    letter-spacing: 0.1em;
     color: var(--gold);
   }
 
@@ -263,52 +256,134 @@
   }
 
   .final-score {
-    font-size: 26px;
+    font-size: 30px;
     font-weight: 900;
     font-variant-numeric: tabular-nums;
     color: #ffffff;
   }
 
   .final-meta {
-    font-size: 10.5px;
-    color: var(--muted);
+    font-size: 12.5px;
+    color: #c7d4f5;
   }
 
-  .selector-group {
+  .hero-actions {
     width: 100%;
-    max-width: 330px;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 11px;
-    padding: 7px 8px;
-    margin-bottom: 7px;
-    text-align: left;
+    max-width: 340px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 10px;
   }
 
-  .sel-title {
-    font-size: 9.5px;
+  .start-btn {
+    width: 100%;
+    border: none;
+    border-radius: 999px;
+    padding: 15px 24px;
+    font-size: 19px;
+    font-weight: 900;
+    letter-spacing: 0.1em;
+    color: #050712;
+    background: linear-gradient(135deg, var(--cyan) 0%, var(--lime) 55%, var(--gold) 100%);
+    box-shadow: 0 0 28px rgba(0, 240, 255, 0.55);
+    cursor: pointer;
+  }
+
+  .start-btn:active {
+    transform: scale(0.96);
+  }
+
+  .controls-hint {
+    font-size: 13px;
+    font-weight: 600;
+    color: #dce6ff;
+    line-height: 1.5;
+  }
+
+  .secondary-btn {
+    align-self: center;
+    border: 1px solid rgba(0, 240, 255, 0.5);
+    border-radius: 999px;
+    padding: 7px 20px;
+    font-size: 13px;
     font-weight: 800;
-    letter-spacing: 0.12em;
-    color: var(--muted);
-    margin-bottom: 5px;
+    color: var(--cyan);
+    background: rgba(0, 240, 255, 0.08);
+    cursor: pointer;
+  }
+
+  .settings-panel {
+    width: 100%;
+    max-width: 340px;
+    background: rgba(14, 19, 44, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 14px;
+    padding: 12px;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    margin-bottom: 8px;
+  }
+
+  .settings-header {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #a9b8df;
     display: flex;
     justify-content: space-between;
+    align-items: center;
+    padding-bottom: 6px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .setting-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-bottom: 9px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  }
+
+  .setting-item:last-child {
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+
+  .sel-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .sel-name {
+    font-size: 13.5px;
+    font-weight: 900;
+    color: #ffffff;
+  }
+
+  .sel-sub {
+    font-size: 12px;
+    color: #9fb0db;
+    font-weight: 600;
   }
 
   .pill-row {
     display: flex;
     flex-wrap: wrap;
-    gap: 5px;
+    gap: 6px;
   }
 
   .pill {
     flex: 1 1 auto;
-    border: 1px solid rgba(255, 255, 255, 0.18);
+    border: 1.5px solid rgba(255, 255, 255, 0.18);
     background: rgba(255, 255, 255, 0.05);
     color: #cfd9f5;
-    border-radius: 8px;
-    padding: 5px 7px;
-    font-size: 10.5px;
+    border-radius: 9px;
+    padding: 7px 8px;
+    font-size: 13px;
     font-weight: 800;
     cursor: pointer;
     text-align: center;
@@ -316,103 +391,121 @@
   }
 
   .pill.active {
-    background: color-mix(in srgb, var(--cyan) 22%, transparent);
+    background: var(--cyan);
     border-color: var(--cyan);
-    color: #ffffff;
-    box-shadow: 0 0 10px color-mix(in srgb, var(--cyan) 35%, transparent);
+    color: #050712;
+    box-shadow: 0 0 12px color-mix(in srgb, var(--cyan) 50%, transparent);
+  }
+
+  .pill-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 7px 6px;
+  }
+
+  .pill-inline {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+
+  .mini-map {
+    width: 44px;
+    height: 54px;
+    border-radius: 7px;
+    background: #070b1a;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    display: block;
+  }
+
+  .pill.active .mini-map {
+    border-color: #050712;
+    background: #091024;
+  }
+
+  .theme-swatch {
+    width: 100%;
+    height: 10px;
+    border-radius: 999px;
+    display: block;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+  }
+
+  .pill-ico {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    display: inline-block;
+  }
+
+  .trail-ico {
+    width: 28px;
+    height: 12px;
+    display: block;
+  }
+
+  .help-list li {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+
+  .help-ico {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    flex-shrink: 0;
+    padding: 2px;
   }
 
   .perk-desc {
-    margin-top: 4px;
-    font-size: 10px;
+    font-size: 12.5px;
     color: var(--gold);
-    line-height: 1.35;
-  }
-
-  .btn-row {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-    justify-content: center;
-    margin-top: 4px;
-  }
-
-  .start-btn {
-    border: none;
-    border-radius: 999px;
-    padding: 11px 30px;
-    font-size: 15px;
-    font-weight: 900;
-    letter-spacing: 0.1em;
-    color: #050712;
-    background: linear-gradient(135deg, var(--cyan) 0%, var(--lime) 55%, var(--gold) 100%);
-    box-shadow: 0 0 22px rgba(0, 240, 255, 0.45);
-    cursor: pointer;
-  }
-
-  .start-btn:active {
-    transform: scale(0.95);
-  }
-
-  .secondary-btn {
-    border: 1px solid rgba(0, 240, 255, 0.45);
-    border-radius: 999px;
-    padding: 9px 14px;
-    font-size: 11.5px;
-    font-weight: 800;
-    color: var(--cyan);
-    background: rgba(0, 240, 255, 0.08);
-    cursor: pointer;
-  }
-
-  .controls-hint {
-    margin-top: 8px;
-    font-size: 10px;
-    color: var(--muted);
-    line-height: 1.45;
-    max-width: 330px;
+    line-height: 1.4;
+    font-weight: 600;
   }
 
   .help-panel {
     width: 100%;
-    max-width: 344px;
+    max-width: 348px;
     max-height: 92%;
     overflow-y: auto;
     text-align: left;
     background: rgba(10, 14, 34, 0.98);
-    border: 1px solid rgba(0, 240, 255, 0.35);
+    border: 1px solid rgba(0, 240, 255, 0.4);
     border-radius: 14px;
-    padding: 13px;
+    padding: 15px;
     touch-action: pan-y;
   }
 
   .help-panel h2 {
-    font-size: 14px;
+    font-size: 17px;
     color: var(--cyan);
-    letter-spacing: 0.08em;
-    margin-bottom: 6px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+    margin-bottom: 10px;
   }
 
   .help-sec {
-    font-size: 10.5px;
+    font-size: 13.5px;
     font-weight: 900;
     color: var(--pink);
-    letter-spacing: 0.08em;
-    margin: 7px 0 4px;
+    margin: 10px 0 6px;
   }
 
   .help-list {
     list-style: none;
     display: flex;
     flex-direction: column;
-    gap: 4.5px;
-    font-size: 10.5px;
-    line-height: 1.4;
-    color: #d4defa;
-    margin-bottom: 8px;
+    gap: 7px;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: #e4ecff;
+    margin-bottom: 10px;
   }
 
   .help-list li strong {
@@ -423,8 +516,8 @@
     width: 100%;
     border: none;
     border-radius: 10px;
-    padding: 9px;
-    font-size: 13px;
+    padding: 12px;
+    font-size: 15px;
     font-weight: 900;
     color: #050712;
     background: linear-gradient(135deg, var(--cyan), var(--lime));
@@ -436,8 +529,8 @@
     max-width: 460px;
     display: flex;
     justify-content: space-between;
-    font-size: 10px;
-    color: var(--muted);
+    font-size: 12px;
+    color: #a9b8df;
     padding: 0 6px;
     flex-shrink: 0;
   }
@@ -471,84 +564,251 @@
     <canvas id="gameCanvas"></canvas>
 
     <div class="overlay" id="overlay">
-      <div class="title-badge">DOPAMINE ARCADE v3</div>
-      <h1 id="overlayTitle">NEON PULSE v3</h1>
+      <h1 id="overlayTitle">NEON PULSE</h1>
 
       <div class="result-box" id="resultBox">
-        <div class="new-best" id="newBestTag">NEW HIGH SCORE!</div>
+        <div class="new-best" id="newBestTag">ハイスコア更新！</div>
         <div class="final-score" id="finalScore">0</div>
-        <div class="final-meta" id="finalMeta">MAX COMBO x1 / JACKPOTS 0 / MISSIONS 0</div>
+        <div class="final-meta" id="finalMeta">最大コンボ x1 / JACKPOT 0 / ミッション 0</div>
       </div>
 
-      <div class="selector-group">
-        <div class="sel-title"><span>TABLE LAYOUT</span><span id="layoutBestHint">BEST 0</span></div>
-        <div class="pill-row" id="layoutPills">
-          <button class="pill active" type="button" data-layout="classic">CLASSIC</button>
-          <button class="pill" type="button" data-layout="cyber_v">CYBER-V</button>
-          <button class="pill" type="button" data-layout="hyper_cross">HYPER CROSS</button>
-        </div>
-      </div>
-
-      <div class="selector-group">
-        <div class="sel-title"><span>THEME &amp; TRAIL</span><span id="trailLabel">TRAIL: AUTO</span></div>
-        <div class="pill-row" id="themePills" style="margin-bottom:5px;">
-          <button class="pill active" type="button" data-theme="neon">NEON</button>
-          <button class="pill" type="button" data-theme="sunset">SUNSET</button>
-          <button class="pill" type="button" data-theme="matrix">MATRIX</button>
-          <button class="pill" type="button" data-theme="gold">GOLD</button>
-        </div>
-        <div class="pill-row" id="trailPills">
-          <button class="pill active" type="button" data-trail="auto">AUTO</button>
-          <button class="pill" type="button" data-trail="plasma">PLASMA</button>
-          <button class="pill" type="button" data-trail="ribbon">RIBBON</button>
-          <button class="pill" type="button" data-trail="dots">DOTS</button>
-          <button class="pill" type="button" data-trail="star">STAR</button>
-        </div>
-      </div>
-
-      <div class="selector-group">
-        <div class="sel-title"><span>MODE &amp; PERK</span></div>
-        <div class="pill-row" id="modePills" style="margin-bottom:5px;">
-          <button class="pill active" type="button" data-mode="classic">3-BALL</button>
-          <button class="pill" type="button" data-mode="timeattack">90s TIME ATTACK</button>
-        </div>
-        <div class="pill-row" id="perkPills">
-          <button class="pill active" type="button" data-perk="shield">SHIELD</button>
-          <button class="pill" type="button" data-perk="combo">COMBO+</button>
-          <button class="pill" type="button" data-perk="overdrive">OD CORE</button>
-        </div>
-        <div class="perk-desc" id="perkDesc">SHIELD: ボールセーバー15秒 &amp; キックバック再充電30%短縮</div>
-      </div>
-
-      <div class="btn-row">
+      <div class="hero-actions">
         <button class="start-btn" id="startBtn" type="button">PLAY</button>
-        <button class="secondary-btn" id="openHelpFromTitle" type="button">遊び方</button>
+        <div class="controls-hint">左タップ＝左 ／ 右タップ＝右 ／ 右端を引いて発射</div>
+        <button class="secondary-btn" id="openHelpFromTitle" type="button">遊び方を見る</button>
       </div>
-      <div class="controls-hint">
-        スマホ: 左半分=左 / 右半分=右 / 右端下引き=発射 / 「揺らす」=台揺らし<br>
-        PC: Z=左 / 「/」=右 / Space長押し=発射 / Shift=台揺らし
+
+      <div class="settings-panel">
+        <div class="settings-header">
+          <span>設定（そのままでも遊べます）</span>
+          <span id="layoutBestHint">ベスト 0</span>
+        </div>
+
+        <div class="setting-item">
+          <div class="sel-head">
+            <span class="sel-name">レイアウト</span>
+            <span class="sel-sub">盤面の形</span>
+          </div>
+          <div class="pill-row" id="layoutPills">
+            <button class="pill pill-col active" type="button" data-layout="classic">
+              <svg class="mini-map" viewBox="0 0 44 54" aria-hidden="true">
+                <path d="M5,16 Q22,3 39,16 L39,49 M5,16 L5,44 L14,49" fill="none" stroke="#00f0ff" stroke-width="1.6"/>
+                <circle cx="15" cy="21" r="3.6" fill="#ff2e97"/><circle cx="29" cy="21" r="3.6" fill="#00f0ff"/><circle cx="22" cy="29" r="3.8" fill="#ffc837"/>
+                <line x1="7" y1="27" x2="14" y2="33" stroke="#ffc837" stroke-width="2.2" stroke-linecap="round"/>
+                <line x1="13" y1="46" x2="20" y2="49" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+                <line x1="31" y1="46" x2="24" y2="49" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+              </svg>
+              <span>標準</span>
+            </button>
+            <button class="pill pill-col" type="button" data-layout="cyber_v">
+              <svg class="mini-map" viewBox="0 0 44 54" aria-hidden="true">
+                <path d="M5,16 Q22,3 39,16 L39,49 M5,16 L5,44 L14,49" fill="none" stroke="#00f0ff" stroke-width="1.6"/>
+                <circle cx="12" cy="18" r="3.6" fill="#ff2e97"/><circle cx="32" cy="18" r="3.6" fill="#00f0ff"/><circle cx="22" cy="26" r="3.8" fill="#ffc837"/>
+                <line x1="37" y1="24" x2="30" y2="30" stroke="#ffc837" stroke-width="2.2" stroke-linecap="round"/>
+                <line x1="13" y1="46" x2="20" y2="49" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+                <line x1="31" y1="46" x2="24" y2="49" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+              </svg>
+              <span>V字</span>
+            </button>
+            <button class="pill pill-col" type="button" data-layout="hyper_cross">
+              <svg class="mini-map" viewBox="0 0 44 54" aria-hidden="true">
+                <path d="M5,16 Q22,3 39,16 L39,49 M5,16 L5,44 L14,49" fill="none" stroke="#00f0ff" stroke-width="1.6"/>
+                <circle cx="22" cy="19" r="3.8" fill="#ffc837"/><circle cx="14" cy="28" r="3.5" fill="#ff2e97"/><circle cx="30" cy="28" r="3.5" fill="#00f0ff"/>
+                <line x1="17" y1="13" x2="27" y2="13" stroke="#4eff8f" stroke-width="2" stroke-linecap="round"/>
+                <line x1="13" y1="46" x2="20" y2="49" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+                <line x1="31" y1="46" x2="24" y2="49" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+              </svg>
+              <span>クロス</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="setting-item">
+          <div class="sel-head">
+            <span class="sel-name">モード</span>
+            <span class="sel-sub">遊び方のルール</span>
+          </div>
+          <div class="pill-row" id="modePills">
+            <button class="pill pill-inline active" type="button" data-mode="classic">
+              <svg class="pill-ico" viewBox="0 0 20 20" aria-hidden="true">
+                <circle cx="5" cy="13" r="3" fill="currentColor"/><circle cx="10" cy="7" r="3" fill="currentColor"/><circle cx="15" cy="13" r="3" fill="currentColor"/>
+              </svg>
+              <span>3ボール</span>
+            </button>
+            <button class="pill pill-inline" type="button" data-mode="timeattack">
+              <svg class="pill-ico" viewBox="0 0 20 20" aria-hidden="true">
+                <circle cx="10" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/>
+                <line x1="10" y1="11" x2="10" y2="7.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                <line x1="10" y1="11" x2="13" y2="11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                <line x1="7.5" y1="2.5" x2="12.5" y2="2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+              <span>90秒勝負</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="setting-item">
+          <div class="sel-head">
+            <span class="sel-name">パーク</span>
+            <span class="sel-sub">最初に1つ選ぶ強化</span>
+          </div>
+          <div class="pill-row" id="perkPills">
+            <button class="pill pill-inline active" type="button" data-perk="shield">
+              <svg class="pill-ico" viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M10,2 L17,5 V10 C17,14.2 13.8,17 10,18.5 C6.2,17 3,14.2 3,10 V5 Z" fill="none" stroke="currentColor" stroke-width="2"/>
+              </svg>
+              <span>守り</span>
+            </button>
+            <button class="pill pill-inline" type="button" data-perk="combo">
+              <svg class="pill-ico" viewBox="0 0 20 20" aria-hidden="true">
+                <polygon points="10,2 12.5,7.2 18,8 14,12 15,17.5 10,14.8 5,17.5 6,12 2,8 7.5,7.2" fill="currentColor"/>
+              </svg>
+              <span>コンボ</span>
+            </button>
+            <button class="pill pill-inline" type="button" data-perk="overdrive">
+              <svg class="pill-ico" viewBox="0 0 20 20" aria-hidden="true">
+                <polygon points="11,1.5 4,11 9.5,11 8.5,18.5 16,9 10.5,9" fill="currentColor"/>
+              </svg>
+              <span>ゲージ</span>
+            </button>
+          </div>
+          <div class="perk-desc" id="perkDesc">落下救済が15秒に延長＆左キックバック復活が早い</div>
+        </div>
+
+        <div class="setting-item">
+          <div class="sel-head">
+            <span class="sel-name">テーマ</span>
+            <span class="sel-sub">画面の色とタイトル曲</span>
+          </div>
+          <div class="pill-row" id="themePills">
+            <button class="pill pill-col active" type="button" data-theme="neon">
+              <span class="theme-swatch" style="background:linear-gradient(90deg,#00f0ff,#ff2e97,#ffc837);"></span>
+              <span>ネオン</span>
+            </button>
+            <button class="pill pill-col" type="button" data-theme="sunset">
+              <span class="theme-swatch" style="background:linear-gradient(90deg,#ff8a5b,#ff3d7f,#ffd86b);"></span>
+              <span>夕焼け</span>
+            </button>
+            <button class="pill pill-col" type="button" data-theme="matrix">
+              <span class="theme-swatch" style="background:linear-gradient(90deg,#00ff66,#00d9a3,#b4ff39);"></span>
+              <span>緑</span>
+            </button>
+            <button class="pill pill-col" type="button" data-theme="gold">
+              <span class="theme-swatch" style="background:linear-gradient(90deg,#ffd54f,#ff4d6d,#ff9e40);"></span>
+              <span>ゴールド</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="setting-item">
+          <div class="sel-head">
+            <span class="sel-name">トレイル</span>
+            <span class="sel-sub" id="trailLabel">ボールの残像</span>
+          </div>
+          <div class="pill-row" id="trailPills">
+            <button class="pill pill-col active" type="button" data-trail="auto">
+              <svg class="trail-ico" viewBox="0 0 28 12" aria-hidden="true">
+                <text x="14" y="10" text-anchor="middle" font-size="9" font-weight="900" fill="currentColor">AUTO</text>
+              </svg>
+              <span>自動</span>
+            </button>
+            <button class="pill pill-col" type="button" data-trail="plasma">
+              <svg class="trail-ico" viewBox="0 0 28 12" aria-hidden="true">
+                <circle cx="5" cy="6" r="2" fill="currentColor" opacity="0.35"/><circle cx="12" cy="6" r="3" fill="currentColor" opacity="0.65"/><circle cx="21" cy="6" r="4.2" fill="currentColor"/>
+              </svg>
+              <span>光玉</span>
+            </button>
+            <button class="pill pill-col" type="button" data-trail="ribbon">
+              <svg class="trail-ico" viewBox="0 0 28 12" aria-hidden="true">
+                <path d="M3,8 Q14,2 25,6" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+              </svg>
+              <span>帯</span>
+            </button>
+            <button class="pill pill-col" type="button" data-trail="dots">
+              <svg class="trail-ico" viewBox="0 0 28 12" aria-hidden="true">
+                <rect x="3" y="4.5" width="3" height="3" fill="currentColor" opacity="0.4"/><rect x="10" y="4" width="4" height="4" fill="currentColor" opacity="0.7"/><rect x="19" y="3.5" width="5" height="5" fill="currentColor"/>
+              </svg>
+              <span>点</span>
+            </button>
+            <button class="pill pill-col" type="button" data-trail="star">
+              <svg class="trail-ico" viewBox="0 0 28 12" aria-hidden="true">
+                <polygon points="7,2 8.2,5 11,6 8.2,7 7,10 5.8,7 3,6 5.8,5" fill="currentColor" opacity="0.55"/>
+                <polygon points="19,1 20.6,4.6 24.5,6 20.6,7.4 19,11 17.4,7.4 13.5,6 17.4,4.6" fill="currentColor"/>
+              </svg>
+              <span>星</span>
+            </button>
+          </div>
+        </div>
       </div>
     </div>
 
     <div class="overlay hidden" id="helpOverlay">
       <div class="help-panel">
-        <h2><span>GIMMICKS &amp; v3 FEATURES</span><span style="font-size:11px;color:var(--gold);">v3</span></h2>
-        <div class="help-sec">基本操作 &amp; 13 ギミック</div>
+        <h2>遊び方</h2>
+        <div class="help-sec">操作</div>
         <ul class="help-list">
-          <li><strong>JACKPOT (上部J・A・K):</strong> 3レーン全点灯で大フラッシュ＋色収差エフェクト＋スロー＋大量得点。</li>
-          <li><strong>ドロップターゲット4枚:</strong> 全倒しでボーナス＋復活。<strong>スピナー:</strong> 通過で高速回転＆上昇チリン音。</li>
-          <li><strong>マルチボール (LOCK):</strong> 2回ロック後、3回目で3球同時プレイ（得点2倍）。</li>
-          <li><strong>キックバック &amp; セーバー:</strong> 左アウトレーンで1回弾き返し。発射直後のロストも救済。</li>
-          <li><strong>マグネット / FEVER / ミステリー / ランプ:</strong> 周期吸い寄せ、50,000点毎20秒FEVER(3倍)、点滅?報酬、右ランプ上段ワープ。</li>
-          <li><strong>PULSE WAVE / SKILL SHOT / OVERDRIVE / レーザーポスト:</strong> リズム同期、金色発射狙い撃ち、100%炸裂、x5中央防衛ポスト。</li>
+          <li>
+            <svg class="help-ico" viewBox="0 0 28 28" aria-hidden="true">
+              <line x1="4" y1="16" x2="12" y2="20" stroke="#00f0ff" stroke-width="3" stroke-linecap="round"/>
+              <line x1="24" y1="16" x2="16" y2="20" stroke="#ffc837" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+            <span><strong>左右タップ（Z / 「/」）:</strong> フリッパーを動かす</span>
+          </li>
+          <li>
+            <svg class="help-ico" viewBox="0 0 28 28" aria-hidden="true">
+              <circle cx="14" cy="9" r="4" fill="#d8f6ff"/><path d="M14,15 L14,24 M10,20 L14,24 L18,20" fill="none" stroke="#00f0ff" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+            <span><strong>右端を下へ引く（Space）:</strong> ボールを発射</span>
+          </li>
+          <li>
+            <svg class="help-ico" viewBox="0 0 28 28" aria-hidden="true">
+              <rect x="7" y="6" width="14" height="16" rx="3" fill="none" stroke="#ffc837" stroke-width="2"/>
+              <path d="M3,11 L5,14 L3,17 M25,11 L23,14 L25,17" fill="none" stroke="#ff2e97" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <span><strong>「揺らす」（Shift）:</strong> 台を揺らす（3連打でTILT）</span>
+          </li>
         </ul>
-        <div class="help-sec">v3 新要素（レイアウト・モード・自由枠）</div>
+        <div class="help-sec">主なギミック</div>
         <ul class="help-list">
-          <li><strong>3種のテーブルレイアウト:</strong> CLASSIC / CYBER-V / HYPER CROSS ごとに配置とハイスコアを独立保存。</li>
-          <li><strong>テーマ4種 &amp; トレイル4種:</strong> NEON / SUNSET / MATRIX / GOLD と残像スタイルを自由に切替。</li>
-          <li><strong>リアルタイム・ミニミッション:</strong> 盤面上部の目標を連続達成して大型ボーナス獲得。</li>
-          <li><strong>90s TIME ATTACK &amp; パーク選択:</strong> 90秒無限ボール競技モードと、3種のパッシブスキル選択。</li>
-          <li><strong>ニアミス報酬 &amp; 台揺らし(NUDGE):</strong> ドレイン際からの生還でボーナス。「揺らす」(Shift)で軌道微調整（連打しすぎると TILT）。</li>
+          <li>
+            <svg class="help-ico" viewBox="0 0 28 28" aria-hidden="true">
+              <circle cx="7" cy="14" r="3.5" fill="#00f0ff"/><circle cx="14" cy="14" r="3.5" fill="#00f0ff"/><circle cx="21" cy="14" r="3.5" fill="#ffc837"/>
+            </svg>
+            <span><strong>上部3レーン（J・A・K）:</strong> 全点灯で <strong>JACKPOT</strong></span>
+          </li>
+          <li>
+            <svg class="help-ico" viewBox="0 0 28 28" aria-hidden="true">
+              <circle cx="14" cy="15" r="7" fill="rgba(78,255,143,0.25)" stroke="#4eff8f" stroke-width="2"/>
+              <circle cx="11" cy="5" r="2" fill="#4eff8f"/><circle cx="17" cy="5" r="2" fill="#4eff8f"/>
+            </svg>
+            <span><strong>LOCK（3回）:</strong> 3球マルチボール（得点2倍）</span>
+          </li>
+          <li>
+            <svg class="help-ico" viewBox="0 0 28 28" aria-hidden="true">
+              <polygon points="14,3 17,10 24,11 19,16 20,23 14,19.5 8,23 9,16 4,11 11,10" fill="#ff2e97"/>
+            </svg>
+            <span><strong>50,000点ごと:</strong> 20秒間 <strong>FEVER</strong>（得点3倍）</span>
+          </li>
+          <li>
+            <svg class="help-ico" viewBox="0 0 28 28" aria-hidden="true">
+              <line x1="5" y1="8" x2="17" y2="20" stroke="#ffc837" stroke-width="3.5" stroke-linecap="round"/>
+              <path d="M22,22 Q24,12 18,6" fill="none" stroke="#00f0ff" stroke-width="2.5" stroke-dasharray="3 2"/>
+            </svg>
+            <span><strong>4枚ターゲット / 右ランプ / スピナー:</strong> 高得点＆ワープ</span>
+          </li>
+          <li>
+            <svg class="help-ico" viewBox="0 0 28 28" aria-hidden="true">
+              <circle cx="14" cy="14" r="9" fill="none" stroke="#b45cff" stroke-width="2"/>
+              <text x="14" y="18.5" text-anchor="middle" font-size="13" font-weight="900" fill="#ffc837">?</text>
+            </svg>
+            <span><strong>点滅「?」・中央ゲージ100%:</strong> ランダム報酬＆爆発</span>
+          </li>
+          <li>
+            <svg class="help-ico" viewBox="0 0 28 28" aria-hidden="true">
+              <path d="M14,4 L22,8 V14 C22,19 18,22.5 14,24 C10,22.5 6,19 6,14 V8 Z" fill="rgba(0,240,255,0.22)" stroke="#00f0ff" stroke-width="2"/>
+            </svg>
+            <span><strong>救済:</strong> 発射直後セーバー／左キックバック／x5中央ガード</span>
+          </li>
         </ul>
         <button class="help-close" id="closeHelpBtn" type="button">閉じる</button>
       </div>
@@ -655,9 +915,9 @@
   };
 
   const PERK_DESCS = {
-    shield: 'SHIELD: ボールセーバー15秒 & キックバック再充電30%短縮',
-    combo: 'COMBO+: コンボ維持時間が 3.8秒 → 5.4秒 に大幅延長',
-    overdrive: 'OD CORE: OVERDRIVE ゲージの蓄積速度が 1.45倍 に強化'
+    shield: '落下救済が15秒に延長＆左キックバック復活が早い',
+    combo: 'コンボが途切れにくくなる（3.8秒 → 5.4秒）',
+    overdrive: '爆発ゲージ（OVERDRIVE）が1.45倍速く溜まる'
   };
 
   // DOM Elements
@@ -755,7 +1015,7 @@
     root.setProperty('--gold', th.accent);
     root.setProperty('--lime', th.lime);
     root.setProperty('--violet', th.violet);
-    trailLabel.textContent = `TRAIL: ${prefs.trail.toUpperCase()}`;
+    trailLabel.textContent = 'ボールの残像';
   }
 
   // ============================
@@ -1606,7 +1866,7 @@
     const best = getCurrentHighScore();
     highScoreEl.textContent = best.toLocaleString('en-US');
     bestLabel.textContent = `BEST (${prefs.layout.toUpperCase().slice(0, 5)})`;
-    layoutBestHint.textContent = `BEST ${best.toLocaleString('en-US')}`;
+    layoutBestHint.textContent = `ベスト ${best.toLocaleString('en-US')}`;
 
     const isTA = prefs.gameMode === 'timeattack';
     ballsWrap.style.display = isTA ? 'none' : 'flex';
@@ -1889,7 +2149,7 @@
     audio.playGameOver(isNewBest);
     overlayTitle.textContent = prefs.gameMode === 'timeattack' ? 'TIME UP!' : 'GAME OVER';
     finalScoreEl.textContent = state.score.toLocaleString('en-US');
-    finalMetaEl.textContent = `MAX COMBO x${state.maxCombo}  /  JACKPOTS ${state.jackpots}  /  MISSIONS ${mission.completed}`;
+    finalMetaEl.textContent = `最大コンボ x${state.maxCombo} ／ JACKPOT ${state.jackpots} ／ ミッション ${mission.completed}`;
     resultBox.classList.add('show');
     newBestTag.classList.toggle('show', isNewBest);
     startBtn.textContent = 'PLAY AGAIN';
