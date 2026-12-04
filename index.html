@@ -527,6 +527,67 @@
         329.63, 392.00, 493.88, 659.25,
         392.00, 493.88, 587.33, 783.99
       ];
+      this.buffers = new Map();
+      this.loadingStarted = false;
+      this.sfxManifest = {
+        bumper: 'sfx/bumper.wav',
+        flipper: 'sfx/flipper.wav',
+        spinner: 'sfx/spinner.wav',
+        drop: 'sfx/drop.wav',
+        drop_clear: 'sfx/drop-clear.wav',
+        jackpot: 'sfx/jackpot.wav',
+        laser: 'sfx/laser.wav',
+        overdrive: 'sfx/overdrive.wav',
+        magnet: 'sfx/magnet.wav',
+        launch: 'sfx/launch.wav',
+        drain: 'sfx/drain.wav',
+        slingshot: 'sfx/slingshot.wav',
+        rollover: 'sfx/rollover.wav',
+        lock: 'sfx/lock.wav',
+        multiball: 'sfx/multiball.wav',
+        kickback: 'sfx/kickback.wav',
+        ball_saved: 'sfx/ball-saved.wav',
+        ramp_climb: 'sfx/ramp-climb.wav',
+        ramp_warp: 'sfx/ramp-warp.wav',
+        mystery: 'sfx/mystery.wav',
+        pulse_peak: 'sfx/pulse-peak.wav',
+        skill_shot: 'sfx/skill-shot.wav',
+        gameover: 'sfx/gameover.wav',
+        highscore: 'sfx/highscore.wav'
+      };
+    }
+
+    preloadBuffers() {
+      if (this.loadingStarted || !this.ctx || typeof fetch !== 'function') return;
+      this.loadingStarted = true;
+      Object.entries(this.sfxManifest).forEach(([key, url]) => {
+        fetch(url)
+          .then((res) => (res.ok ? res.arrayBuffer() : null))
+          .then((arr) => (arr && this.ctx ? this.ctx.decodeAudioData(arr) : null))
+          .then((decoded) => {
+            if (decoded) this.buffers.set(key, decoded);
+          })
+          .catch(() => {});
+      });
+    }
+
+    playSample(key, x = PLAY_CX, volume = 0.85, playbackRate = 1.0) {
+      if (!this.enabled || !this.ctx) return false;
+      const buf = this.buffers.get(key);
+      if (!buf) return false;
+      const now = this.ctx.currentTime;
+      const rate = Math.max(0.55, Math.min(2.3, playbackRate));
+      const dur = buf.duration / rate;
+      const dest = this.createPanNode(x, dur + 0.15);
+      const srcNode = this.ctx.createBufferSource();
+      srcNode.buffer = buf;
+      srcNode.playbackRate.setValueAtTime(rate, now);
+      const gain = this.ctx.createGain();
+      gain.gain.setValueAtTime(Math.max(0.05, Math.min(1.5, volume)), now);
+      srcNode.connect(gain);
+      gain.connect(dest);
+      srcNode.start(now);
+      return true;
     }
 
     init() {
@@ -542,6 +603,7 @@
       if (this.ctx && this.ctx.state === 'suspended') {
         this.ctx.resume().catch(() => {});
       }
+      this.preloadBuffers();
     }
 
     toggle() {
@@ -576,10 +638,11 @@
       if (now - this.lastBumperTime < 0.035) return;
       this.lastBumperTime = now;
       const clampedInt = Math.max(0.15, Math.min(1, intensity));
-      const dest = this.createPanNode(x, 0.3);
-
       const scaleIdx = Math.min(this.comboScale.length - 1, Math.max(0, combo - 1));
       const semitones = this.comboScale[scaleIdx];
+      const comboRate = Math.pow(2, semitones / 24) * (0.94 + clampedInt * 0.18);
+      if (this.playSample('bumper', x, 0.55 + clampedInt * 0.55, comboRate)) return;
+      const dest = this.createPanNode(x, 0.3);
       const baseFreq = 260 * Math.pow(2, semitones / 12) * (0.94 + clampedInt * 0.22);
 
       const osc1 = this.ctx.createOscillator();
@@ -630,6 +693,8 @@
       if (!this.enabled || !this.ctx) return;
       const now = this.ctx.currentTime;
       const clampedInt = Math.max(0.2, Math.min(1, intensity));
+      const rate = Math.pow(2, Math.min(combo, 10) * 0.03) * (0.94 + clampedInt * 0.16);
+      if (this.playSample('slingshot', x, 0.55 + clampedInt * 0.5, rate)) return;
       const dest = this.createPanNode(x);
 
       const pitchBoost = Math.pow(2, Math.min(combo, 10) * 0.05);
@@ -657,6 +722,8 @@
 
     playRollover(x, litCount) {
       if (!this.enabled || !this.ctx) return;
+      const rate = 0.92 + Math.min(2, Math.max(0, litCount - 1)) * 0.18;
+      if (this.playSample('rollover', x, 0.85, rate)) return;
       const now = this.ctx.currentTime;
       const dest = this.createPanNode(x);
       const notes = [587.33, 783.99, 1046.5];
@@ -684,6 +751,11 @@
 
     playDropTarget(x, downCount, cleared) {
       if (!this.enabled || !this.ctx) return;
+      const rate = 0.92 + Math.min(3, Math.max(0, downCount - 1)) * 0.1;
+      const played = cleared
+        ? this.playSample('drop_clear', x, 0.95, 1.0)
+        : this.playSample('drop', x, 0.9, rate);
+      if (played) return;
       const now = this.ctx.currentTime;
       const dest = this.createPanNode(x);
       const freqs = [330, 392, 494, 659.25];
@@ -737,6 +809,8 @@
 
     playSpinnerTick(x, spinSpeed) {
       if (!this.enabled || !this.ctx) return;
+      const norm = Math.min(1, spinSpeed / 36);
+      if (this.playSample('spinner', x, 0.35 + norm * 0.35, 0.85 + norm * 0.95)) return;
       const now = this.ctx.currentTime;
       const dest = this.createPanNode(x);
       const norm = Math.min(1, spinSpeed / 36);
@@ -764,6 +838,7 @@
 
     playLock(x, count) {
       if (!this.enabled || !this.ctx) return;
+      if (this.playSample('lock', x, 0.95, count === 1 ? 1.0 : 1.16)) return;
       const now = this.ctx.currentTime;
       const dest = this.createPanNode(x);
       const notes = count === 1 ? [392, 523.25] : [493.88, 659.25, 783.99];
@@ -784,6 +859,7 @@
 
     playMultiball() {
       if (!this.enabled || !this.ctx) return;
+      if (this.playSample('multiball', PLAY_CX, 1.0, 1.0)) return;
       const now = this.ctx.currentTime;
       const chord = [261.63, 329.63, 392.0, 523.25, 659.25, 783.99, 1046.5];
       chord.forEach((f, i) => {
@@ -809,6 +885,7 @@
 
     playKickback(x) {
       if (!this.enabled || !this.ctx) return;
+      if (this.playSample('kickback', x, 0.95, 1.0)) return;
       const now = this.ctx.currentTime;
       const dest = this.createPanNode(x);
       const osc = this.ctx.createOscillator();
@@ -826,6 +903,7 @@
 
     playBallSaved() {
       if (!this.enabled || !this.ctx) return;
+      if (this.playSample('ball_saved', PLAY_CX, 0.95, 1.0)) return;
       const now = this.ctx.currentTime;
       [440, 554.37, 659.25, 880].forEach((f, i) => {
         const t = now + i * 0.065;
@@ -844,6 +922,7 @@
 
     playMagnetActivate(x) {
       if (!this.enabled || !this.ctx) return;
+      if (this.playSample('magnet', x, 0.72, 1.0)) return;
       const now = this.ctx.currentTime;
       const dest = this.createPanNode(x, 0.35);
       const osc = this.ctx.createOscillator();
@@ -863,6 +942,7 @@
 
     playRampClimb(x) {
       if (!this.enabled || !this.ctx) return;
+      if (this.playSample('ramp_climb', x, 0.88, 1.0)) return;
       const now = this.ctx.currentTime;
       const dest = this.createPanNode(x);
       const osc = this.ctx.createOscillator();
@@ -880,6 +960,7 @@
 
     playRampWarp() {
       if (!this.enabled || !this.ctx) return;
+      if (this.playSample('ramp_warp', PLAY_CX, 0.95, 1.0)) return;
       const now = this.ctx.currentTime;
       [659.25, 880, 1174.66, 1567.98].forEach((f, i) => {
         const t = now + i * 0.055;
@@ -898,6 +979,7 @@
 
     playMystery(x) {
       if (!this.enabled || !this.ctx) return;
+      if (this.playSample('mystery', x, 0.95, 1.0)) return;
       const now = this.ctx.currentTime;
       const dest = this.createPanNode(x);
       [523.25, 622.25, 739.99, 880, 1046.5].forEach((f, i) => {
@@ -918,6 +1000,7 @@
     // Original Gimmick Sounds
     playPulsePeak(x) {
       if (!this.enabled || !this.ctx) return;
+      if (this.playSample('pulse_peak', x, 0.82, 1.1)) return;
       const now = this.ctx.currentTime;
       const dest = this.createPanNode(x);
       [880, 1318.5].forEach((f, i) => {
@@ -936,6 +1019,7 @@
 
     playSkillShot(x) {
       if (!this.enabled || !this.ctx) return;
+      if (this.playSample('skill_shot', x, 0.98, 1.0)) return;
       const now = this.ctx.currentTime;
       const dest = this.createPanNode(x);
       [587.33, 880, 1174.66, 1760].forEach((f, i) => {
@@ -955,6 +1039,7 @@
 
     playOverdrive() {
       if (!this.enabled || !this.ctx) return;
+      if (this.playSample('overdrive', PLAY_CX, 1.05, 1.0)) return;
       const now = this.ctx.currentTime;
       // Bass drop + bright chord burst
       const bass = this.ctx.createOscillator();
@@ -991,6 +1076,7 @@
 
     playLaserSave(x) {
       if (!this.enabled || !this.ctx) return;
+      if (this.playSample('laser', x, 0.95, 1.0)) return;
       const now = this.ctx.currentTime;
       const dest = this.createPanNode(x);
       const osc = this.ctx.createOscillator();
@@ -1036,6 +1122,7 @@
 
     playJackpot() {
       if (!this.enabled || !this.ctx) return;
+      if (this.playSample('jackpot', PLAY_CX, 1.05, 1.0)) return;
       const now = this.ctx.currentTime;
       const arpeggio = [523.25, 659.25, 783.99, 987.77, 1046.5, 1318.5, 1567.98, 2093.0];
 
@@ -1080,6 +1167,7 @@
 
     playFlipper(isLeft, up) {
       if (!this.enabled || !this.ctx) return;
+      if (this.playSample('flipper', isLeft ? 105 : 280, up ? 0.78 : 0.36, up ? 1.08 : 0.82)) return;
       const now = this.ctx.currentTime;
       const dest = this.createPanNode(isLeft ? 105 : 280);
 
@@ -1148,6 +1236,7 @@
     playLaunch(power) {
       if (!this.enabled || !this.ctx) return;
       this.lastTickPull = -1;
+      if (this.playSample('launch', 385, 0.8 + power * 0.25, 0.9 + power * 0.32)) return;
       const now = this.ctx.currentTime;
       const dest = this.createPanNode(385);
 
@@ -1172,8 +1261,17 @@
       osc.stop(now + 0.24);
     }
 
+    playGameOver(isNewBest) {
+      if (!this.enabled || !this.ctx) return;
+      const key = isNewBest ? 'highscore' : 'gameover';
+      if (this.playSample(key, PLAY_CX, 0.95, 1.0)) return;
+      if (isNewBest) this.playJackpot();
+      else this.playDrain(PLAY_CX);
+    }
+
     playDrain(x) {
       if (!this.enabled || !this.ctx) return;
+      if (this.playSample('drain', x, 0.92, 1.0)) return;
       const now = this.ctx.currentTime;
       const dest = this.createPanNode(x);
 
@@ -1741,6 +1839,7 @@
       state.feverTimer = 0;
       document.body.classList.remove('fever-bg');
       const isNewBest = state.score > 0 && state.score >= state.highScore;
+      audio.playGameOver(isNewBest);
       overlayTitle.textContent = 'GAME OVER';
       overlaySub.textContent = 'もう一度挑戦してハイスコアを更新しよう！';
       finalScoreEl.textContent = state.score.toLocaleString('en-US');
