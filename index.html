@@ -516,8 +516,8 @@
       this.compressor = null;
       this.enabled = true;
       this.lastWallTime = 0;
+      this.lastBumperTime = 0;
       this.lastTickPull = -1;
-      this.lastMagnetHum = 0;
       this.feverStepIdx = 0;
       this.feverNoteTimer = 0;
       this.comboScale = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28];
@@ -534,17 +534,9 @@
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtx) return;
         this.ctx = new AudioCtx();
-        this.compressor = this.ctx.createDynamicsCompressor();
-        this.compressor.threshold.value = -14;
-        this.compressor.knee.value = 18;
-        this.compressor.ratio.value = 6;
-        this.compressor.attack.value = 0.003;
-        this.compressor.release.value = 0.14;
-
         this.master = this.ctx.createGain();
-        this.master.gain.value = this.enabled ? 0.78 : 0;
-
-        this.compressor.connect(this.master);
+        this.master.gain.value = this.enabled ? 0.56 : 0;
+        this.compressor = this.master;
         this.master.connect(this.ctx.destination);
       }
       if (this.ctx && this.ctx.state === 'suspended') {
@@ -555,7 +547,7 @@
     toggle() {
       this.enabled = !this.enabled;
       if (this.master && this.ctx) {
-        this.master.gain.setTargetAtTime(this.enabled ? 0.78 : 0, this.ctx.currentTime, 0.02);
+        this.master.gain.setTargetAtTime(this.enabled ? 0.56 : 0, this.ctx.currentTime, 0.02);
       }
       return this.enabled;
     }
@@ -565,32 +557,26 @@
       return Math.max(-0.92, Math.min(0.92, norm));
     }
 
-    createPanNode(x) {
+    createPanNode(x, autoDisconnectSec = 0.6) {
       if (this.ctx.createStereoPanner) {
         const panner = this.ctx.createStereoPanner();
         panner.pan.setValueAtTime(this.panFromX(x), this.ctx.currentTime);
-        panner.connect(this.compressor);
+        panner.connect(this.master);
+        setTimeout(() => {
+          try { panner.disconnect(); } catch (_) {}
+        }, Math.ceil(autoDisconnectSec * 1000) + 80);
         return panner;
       }
-      return this.compressor;
-    }
-
-    createNoiseBuffer(duration) {
-      const sampleRate = this.ctx.sampleRate;
-      const length = Math.max(1, Math.floor(sampleRate * duration));
-      const buffer = this.ctx.createBuffer(1, length, sampleRate);
-      const data = buffer.getChannelData(0);
-      for (let i = 0; i < length; i++) {
-        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (length * 0.35));
-      }
-      return buffer;
+      return this.master;
     }
 
     playBumper(x, intensity, combo) {
       if (!this.enabled || !this.ctx) return;
       const now = this.ctx.currentTime;
+      if (now - this.lastBumperTime < 0.035) return;
+      this.lastBumperTime = now;
       const clampedInt = Math.max(0.15, Math.min(1, intensity));
-      const dest = this.createPanNode(x);
+      const dest = this.createPanNode(x, 0.3);
 
       const scaleIdx = Math.min(this.comboScale.length - 1, Math.max(0, combo - 1));
       const semitones = this.comboScale[scaleIdx];
@@ -627,19 +613,17 @@
       osc2.start(now);
       osc2.stop(now + 0.2);
 
-      const noise = this.ctx.createBufferSource();
-      noise.buffer = this.createNoiseBuffer(0.045);
-      const filter = this.ctx.createBiquadFilter();
-      filter.type = 'bandpass';
-      filter.frequency.setValueAtTime(1400 + clampedInt * 1800, now);
-      filter.Q.value = 1.6;
-      const nGain = this.ctx.createGain();
-      nGain.gain.setValueAtTime(0.14 + clampedInt * 0.18, now);
-      nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
-      noise.connect(filter);
-      filter.connect(nGain);
-      nGain.connect(dest);
-      noise.start(now);
+      const ping = this.ctx.createOscillator();
+      const pGain = this.ctx.createGain();
+      ping.type = 'sine';
+      ping.frequency.setValueAtTime(baseFreq * 4.0, now);
+      ping.frequency.exponentialRampToValueAtTime(baseFreq * 2.5, now + 0.03);
+      pGain.gain.setValueAtTime(0.08 + clampedInt * 0.1, now);
+      pGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.035);
+      ping.connect(pGain);
+      pGain.connect(dest);
+      ping.start(now);
+      ping.stop(now + 0.04);
     }
 
     playSlingshot(x, intensity, combo) {
@@ -705,18 +689,17 @@
       const freqs = [330, 392, 494, 659.25];
       const f = freqs[Math.min(3, Math.max(0, downCount - 1))];
 
-      const noise = this.ctx.createBufferSource();
-      noise.buffer = this.createNoiseBuffer(0.04);
-      const bp = this.ctx.createBiquadFilter();
-      bp.type = 'bandpass';
-      bp.frequency.value = 1900;
-      const ng = this.ctx.createGain();
-      ng.gain.setValueAtTime(0.22, now);
-      ng.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
-      noise.connect(bp);
-      bp.connect(ng);
-      ng.connect(dest);
-      noise.start(now);
+      const click = this.ctx.createOscillator();
+      const cg = this.ctx.createGain();
+      click.type = 'triangle';
+      click.frequency.setValueAtTime(1400, now);
+      click.frequency.exponentialRampToValueAtTime(520, now + 0.028);
+      cg.gain.setValueAtTime(0.16, now);
+      cg.gain.exponentialRampToValueAtTime(0.001, now + 0.032);
+      click.connect(cg);
+      cg.connect(dest);
+      click.start(now);
+      click.stop(now + 0.035);
 
       const osc = this.ctx.createOscillator();
       const gain = this.ctx.createGain();
@@ -859,25 +842,23 @@
       });
     }
 
-    playMagnetPulse(x) {
+    playMagnetActivate(x) {
       if (!this.enabled || !this.ctx) return;
       const now = this.ctx.currentTime;
-      if (now - this.lastMagnetHum < 0.26) return;
-      this.lastMagnetHum = now;
-      const dest = this.createPanNode(x);
+      const dest = this.createPanNode(x, 0.35);
       const osc = this.ctx.createOscillator();
       const gain = this.ctx.createGain();
       osc.type = 'sine';
-      osc.frequency.setValueAtTime(115, now);
-      osc.frequency.linearRampToValueAtTime(175, now + 0.12);
-      osc.frequency.linearRampToValueAtTime(115, now + 0.24);
+      osc.frequency.setValueAtTime(220, now);
+      osc.frequency.exponentialRampToValueAtTime(440, now + 0.14);
+      osc.frequency.exponentialRampToValueAtTime(330, now + 0.26);
       gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(0.09, now + 0.06);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+      gain.gain.linearRampToValueAtTime(0.14, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
       osc.connect(gain);
       gain.connect(dest);
       osc.start(now);
-      osc.stop(now + 0.25);
+      osc.stop(now + 0.3);
     }
 
     playRampClimb(x) {
@@ -1123,11 +1104,11 @@
     playWall(x, intensity) {
       if (!this.enabled || !this.ctx) return;
       const now = this.ctx.currentTime;
-      if (now - this.lastWallTime < 0.028) return;
+      if (now - this.lastWallTime < 0.065) return;
       this.lastWallTime = now;
 
       const clampedInt = Math.max(0.06, Math.min(1, intensity));
-      if (clampedInt < 0.08) return;
+      if (clampedInt < 0.2) return;
       const dest = this.createPanNode(x);
 
       const osc = this.ctx.createOscillator();
@@ -2550,8 +2531,8 @@
         magnet.phase = 'on';
         magnet.timer = magnet.onDuration;
         spawnRing(magnet.x, magnet.y, '#b45cff', 95, 3);
+        audio.playMagnetActivate(magnet.x);
       } else if (magnet.phase === 'on') {
-        audio.playMagnetPulse(magnet.x);
         if (magnet.timer <= 0) {
           magnet.phase = 'off';
           magnet.timer = magnet.offDuration;
