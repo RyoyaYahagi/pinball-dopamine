@@ -267,6 +267,68 @@
     color: #c7d4f5;
   }
 
+  .share-btn {
+    margin-top: 6px;
+    border: 1.5px solid var(--gold);
+    background: rgba(255, 200, 55, 0.14);
+    color: var(--gold);
+    border-radius: 999px;
+    padding: 8px 16px;
+    font-size: 13.5px;
+    font-weight: 900;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    align-self: center;
+  }
+
+  .share-btn:active {
+    transform: scale(0.95);
+  }
+
+  .share-status {
+    font-size: 12.5px;
+    color: var(--lime);
+    font-weight: 700;
+    min-height: 16px;
+  }
+
+  .flash-notice {
+    width: 100%;
+    max-width: 340px;
+    background: rgba(255, 200, 55, 0.11);
+    border: 1px solid rgba(255, 200, 55, 0.45);
+    border-radius: 11px;
+    padding: 9px 11px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    text-align: left;
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: #fff2cc;
+  }
+
+  .flash-notice.hidden {
+    display: none;
+  }
+
+  .notice-ok {
+    flex-shrink: 0;
+    border: 1px solid rgba(255, 200, 55, 0.65);
+    background: rgba(255, 200, 55, 0.22);
+    color: #ffffff;
+    border-radius: 8px;
+    padding: 5px 11px;
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
   .hero-actions {
     width: 100%;
     max-width: 340px;
@@ -566,10 +628,26 @@
     <div class="overlay" id="overlay">
       <h1 id="overlayTitle">NEON PULSE</h1>
 
+      <div class="flash-notice hidden" id="flashNotice" role="note">
+        <span>このゲームは光の点滅が多いです。気分が悪くなったら休憩してください（下の「点滅」設定で弱められます）。</span>
+        <button class="notice-ok" id="noticeOkBtn" type="button">OK</button>
+      </div>
+
       <div class="result-box" id="resultBox">
         <div class="new-best" id="newBestTag">ハイスコア更新！</div>
         <div class="final-score" id="finalScore">0</div>
         <div class="final-meta" id="finalMeta">最大コンボ x1 / JACKPOT 0 / ミッション 0</div>
+        <button class="share-btn" id="shareBtn" type="button">
+          <svg class="pill-ico" viewBox="0 0 20 20" aria-hidden="true">
+            <circle cx="14.5" cy="4.5" r="2.3" fill="none" stroke="currentColor" stroke-width="1.8"/>
+            <circle cx="5.5" cy="10" r="2.3" fill="none" stroke="currentColor" stroke-width="1.8"/>
+            <circle cx="14.5" cy="15.5" r="2.3" fill="none" stroke="currentColor" stroke-width="1.8"/>
+            <line x1="7.5" y1="8.8" x2="12.5" y2="5.7" stroke="currentColor" stroke-width="1.8"/>
+            <line x1="7.5" y1="11.2" x2="12.5" y2="14.3" stroke="currentColor" stroke-width="1.8"/>
+          </svg>
+          <span>スコアを共有</span>
+        </button>
+        <div class="share-status" id="shareStatus" aria-live="polite"></div>
       </div>
 
       <div class="hero-actions">
@@ -739,6 +817,17 @@
             </button>
           </div>
         </div>
+
+        <div class="setting-item">
+          <div class="sel-head">
+            <span class="sel-name">点滅</span>
+            <span class="sel-sub">光のフラッシュの強さ</span>
+          </div>
+          <div class="pill-row" id="flashPills">
+            <button class="pill active" type="button" data-flash="normal">ふつう</button>
+            <button class="pill" type="button" data-flash="reduced">弱める</button>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -847,6 +936,8 @@
   const LEGACY_HS_KEY = 'neon_pulse_pinball_highscore_v1';
   const HS_MAP_KEY = 'neon_pulse_pinball_highscores_v3';
   const PREFS_KEY = 'neon_pulse_pinball_prefs_v3';
+  const FLASH_NOTICE_KEY = 'neon_pulse_pinball_flash_notice_v1';
+  const GAME_URL = 'https://ryoyayahagi.github.io/pinball-dopamine/';
 
   // ============================
   // Color Themes (B-1 & B-3)
@@ -945,6 +1036,10 @@
   const layoutBestHint = document.getElementById('layoutBestHint');
   const trailLabel = document.getElementById('trailLabel');
   const perkDesc = document.getElementById('perkDesc');
+  const flashNotice = document.getElementById('flashNotice');
+  const noticeOkBtn = document.getElementById('noticeOkBtn');
+  const shareBtn = document.getElementById('shareBtn');
+  const shareStatus = document.getElementById('shareStatus');
 
   // ============================
   // Preferences & Per-Layout High Scores
@@ -954,7 +1049,8 @@
     trail: 'auto',
     layout: 'classic',
     gameMode: 'classic', // 'classic' | 'timeattack'
-    perk: 'shield'       // 'shield' | 'combo' | 'overdrive'
+    perk: 'shield',      // 'shield' | 'combo' | 'overdrive'
+    reducedFlash: false
   };
 
   let highScores = {
@@ -974,6 +1070,7 @@
       if (['classic', 'cyber_v', 'hyper_cross'].includes(savedPrefs.layout)) prefs.layout = savedPrefs.layout;
       if (['classic', 'timeattack'].includes(savedPrefs.gameMode)) prefs.gameMode = savedPrefs.gameMode;
       if (['shield', 'combo', 'overdrive'].includes(savedPrefs.perk)) prefs.perk = savedPrefs.perk;
+      if (typeof savedPrefs.reducedFlash === 'boolean') prefs.reducedFlash = savedPrefs.reducedFlash;
     }
     const savedMap = JSON.parse(localStorage.getItem(HS_MAP_KEY) || 'null');
     if (savedMap && typeof savedMap === 'object') {
@@ -1845,7 +1942,8 @@
     spaceHeld: false,
 
     drainTimer: 0,
-    nextBallId: 1
+    nextBallId: 1,
+    lastGameNewBest: false
   };
 
   const balls = [];
@@ -1890,10 +1988,12 @@
   // Visual Effects (B-2: Star/Diamond/Ring Particles + Chroma)
   // ============================
   function addShake(amount) {
-    state.shakeMag = Math.min(18, Math.max(state.shakeMag, amount));
+    const scaled = prefs.reducedFlash ? Math.min(3.5, amount * 0.25) : amount;
+    state.shakeMag = Math.min(18, Math.max(state.shakeMag, scaled));
   }
 
   function addFlash(color, alpha) {
+    if (prefs.reducedFlash) return;
     state.flashColor = color;
     state.flashAlpha = Math.min(0.85, Math.max(state.flashAlpha, alpha));
   }
@@ -1963,7 +2063,7 @@
       overdrive.charge = 0;
       overdrive.superBumperTimer = 8.0;
       overdrive.burstFlash = 1.0;
-      state.chromaTimer = 0.55;
+      state.chromaTimer = prefs.reducedFlash ? 0 : 0.55;
       const th = getActiveTheme();
       const pts = addScore(4000, PLAY_CX, 320, th.primary, false);
       showBanner('OVERDRIVE BURST!', th.primary, 1.55);
@@ -2049,7 +2149,7 @@
     showBanner('JACKPOT!', th.accent, 1.7);
     state.slowMoScale = 0.25;
     state.slowMoTimer = 0.95;
-    state.chromaTimer = 0.85; // B-2 Chromatic Aberration!
+    state.chromaTimer = prefs.reducedFlash ? 0 : 0.85; // B-2 Chromatic Aberration!
     addFlash(th.accent, 0.65);
     addShake(16);
 
@@ -2145,6 +2245,8 @@
     state.feverTimer = 0;
     document.body.classList.remove('fever-bg');
     const isNewBest = state.score > 0 && state.score >= getCurrentHighScore();
+    state.lastGameNewBest = isNewBest;
+    shareStatus.textContent = '';
     audio.stopAll(false);
     audio.playGameOver(isNewBest);
     overlayTitle.textContent = prefs.gameMode === 'timeattack' ? 'TIME UP!' : 'GAME OVER';
@@ -2216,6 +2318,7 @@
 
     spawnBallInLane(false);
     updateHUD();
+    dismissFlashNotice();
     overlay.classList.add('hidden');
     helpOverlay.classList.add('hidden');
   }
@@ -3277,7 +3380,7 @@
     ctx.save();
     ctx.translate(PLAY_CX, 698);
     const saverOn = state.ballSaverTimer > 0 && state.ballSaverSavesLeft > 0;
-    const blink = saverOn && (state.ballSaverTimer > 2.5 || Math.floor(performance.now() / 120) % 2 === 0);
+    const blink = saverOn && (prefs.reducedFlash || state.ballSaverTimer > 2.5 || Math.floor(performance.now() / 120) % 2 === 0);
     ctx.beginPath();
     ctx.arc(0, 0, 17, 0, Math.PI * 2);
     ctx.fillStyle = blink ? 'rgba(0, 240, 255, 0.24)' : 'rgba(255, 255, 255, 0.04)';
@@ -3308,7 +3411,7 @@
     if (!laserPost.active) return;
     const th = getActiveTheme();
     ctx.save();
-    const blink = laserPost.timer > 2.5 || Math.floor(performance.now() / 110) % 2 === 0;
+    const blink = prefs.reducedFlash || laserPost.timer > 2.5 || Math.floor(performance.now() / 110) % 2 === 0;
     if (!blink) { ctx.restore(); return; }
     ctx.beginPath();
     ctx.arc(laserPost.x, laserPost.y, laserPost.r, 0, Math.PI * 2);
@@ -3479,7 +3582,7 @@
   function drawMysteryTarget() {
     const th = getActiveTheme();
     ctx.save();
-    const blinkOn = mysteryTarget.active && (Math.floor(performance.now() / 160) % 2 === 0);
+    const blinkOn = mysteryTarget.active && (!prefs.reducedFlash && Math.floor(performance.now() / 160) % 2 === 0);
     ctx.beginPath();
     ctx.moveTo(mysteryTarget.x1, mysteryTarget.y1);
     ctx.lineTo(mysteryTarget.x2, mysteryTarget.y2);
@@ -3523,7 +3626,7 @@
   function drawRollovers() {
     const th = getActiveTheme();
     const ssActive = skillShot.armed && (Boolean(getLaneBall()) || skillShot.timer > 0);
-    const ssBlink = Math.floor(performance.now() / 150) % 2 === 0;
+    const ssBlink = prefs.reducedFlash ? true : (Math.floor(performance.now() / 150) % 2 === 0);
     for (let i = 0; i < rolloverLanes.length; i++) {
       const l = rolloverLanes[i];
       const isSS = ssActive && i === skillShot.laneIdx;
@@ -3576,7 +3679,7 @@
       ctx.fill();
       const grad = ctx.createRadialGradient(-6, -6, 3, 0, 0, b.r);
       grad.addColorStop(0, '#ffffff');
-      grad.addColorStop(0.45, b.flash > 0.25 ? '#ffffff' : b.glow);
+      grad.addColorStop(0.45, (!prefs.reducedFlash && b.flash > 0.25) ? '#ffffff' : b.glow);
       grad.addColorStop(1, b.color);
       ctx.beginPath();
       ctx.arc(0, 0, b.r, 0, Math.PI * 2);
@@ -3608,7 +3711,7 @@
       ctx.lineTo(pts[1].x, pts[1].y);
       ctx.lineTo(pts[2].x, pts[2].y);
       ctx.closePath();
-      ctx.fillStyle = sl.flash > 0.15 ? 'rgba(255, 255, 255, 0.55)' : 'rgba(18, 25, 58, 0.9)';
+      ctx.fillStyle = (!prefs.reducedFlash && sl.flash > 0.15) ? 'rgba(255, 255, 255, 0.55)' : 'rgba(18, 25, 58, 0.9)';
       ctx.fill();
       ctx.strokeStyle = sl.flash > 0.15 ? '#ffffff' : sl.color;
       ctx.lineWidth = 4;
@@ -3936,6 +4039,10 @@
     document.querySelectorAll('#perkPills .pill').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.perk === prefs.perk);
     });
+    document.querySelectorAll('#flashPills .pill').forEach(btn => {
+      const isReduced = btn.dataset.flash === 'reduced';
+      btn.classList.toggle('active', isReduced === prefs.reducedFlash);
+    });
     perkDesc.textContent = PERK_DESCS[prefs.perk];
     applyThemeCSS();
     buildLayout(prefs.layout);
@@ -3971,6 +4078,69 @@
     if (!btn) return;
     prefs.perk = btn.dataset.perk;
     savePrefs(); syncSelectorUI();
+  });
+  document.getElementById('flashPills').addEventListener('click', (e) => {
+    const btn = e.target.closest('.pill');
+    if (!btn) return;
+    prefs.reducedFlash = btn.dataset.flash === 'reduced';
+    savePrefs(); syncSelectorUI();
+  });
+
+  function dismissFlashNotice() {
+    flashNotice.classList.add('hidden');
+    try { localStorage.setItem(FLASH_NOTICE_KEY, '1'); } catch (_) {}
+  }
+
+  try {
+    if (localStorage.getItem(FLASH_NOTICE_KEY) !== '1') {
+      flashNotice.classList.remove('hidden');
+    }
+  } catch (_) {}
+
+  noticeOkBtn.addEventListener('click', dismissFlashNotice);
+
+  function buildShareText() {
+    const layoutNames = { classic: '標準', cyber_v: 'V字', hyper_cross: 'クロス' };
+    const modeNames = { classic: '3ボール', timeattack: '90秒勝負' };
+    const prefix = state.lastGameNewBest ? '🏆ハイスコア更新！ ' : '';
+    const scoreStr = state.score.toLocaleString('en-US');
+    const lName = layoutNames[prefs.layout] || prefs.layout;
+    const mName = modeNames[prefs.gameMode] || prefs.gameMode;
+    return `${prefix}NEON PULSE で ${scoreStr}点！（盤面: ${lName} / ${mName} / 最大コンボ x${state.maxCombo}） ${GAME_URL}`;
+  }
+
+  function copyFallback(text) {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      return navigator.clipboard.writeText(text).then(() => true).catch(() => false);
+    }
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return Promise.resolve(ok);
+    } catch (_) {
+      return Promise.resolve(false);
+    }
+  }
+
+  shareBtn.addEventListener('click', async () => {
+    const text = buildShareText();
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: 'NEON PULSE PINBALL', text });
+        shareStatus.textContent = '共有しました！';
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    const copied = await copyFallback(text);
+    shareStatus.textContent = copied ? 'クリップボードにコピーしました！' : 'コピーできませんでした';
   });
 
   // ============================
