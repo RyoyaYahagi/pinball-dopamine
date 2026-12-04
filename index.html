@@ -813,7 +813,6 @@
       if (this.playSample('spinner', x, 0.35 + norm * 0.35, 0.85 + norm * 0.95)) return;
       const now = this.ctx.currentTime;
       const dest = this.createPanNode(x);
-      const norm = Math.min(1, spinSpeed / 36);
       const freq = 950 + norm * 1650;
 
       const osc = this.ctx.createOscillator();
