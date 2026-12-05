@@ -2615,8 +2615,8 @@
       const target = (f.pressed && state.tiltTimer <= 0) ? f.activeAngle : f.restAngle;
       const diff = target - f.angle;
       const maxStep = ((f.pressed && state.tiltTimer <= 0) ? FLIP_UP_SPEED : FLIP_DOWN_SPEED) * dt;
-      f.angle = Math.abs(diff) <= maxStep ? target : f.angle + Math.sign(diff) * maxStep;
-      f.omega = (f.angle - f.prevAngle) / Math.max(dt, 1e-5);
+      f.endAngle = Math.abs(diff) <= maxStep ? target : f.angle + Math.sign(diff) * maxStep;
+      f.omega = (f.endAngle - f.prevAngle) / Math.max(dt, 1e-5);
     }
 
     const laneBall = getLaneBall();
@@ -2668,6 +2668,9 @@
     const th = getActiveTheme();
 
     for (let s = 0; s < SUBSTEPS; s++) {
+      const frac = (s + 1) / SUBSTEPS;
+      flippers.left.angle = flippers.left.prevAngle + (flippers.left.endAngle - flippers.left.prevAngle) * frac;
+      flippers.right.angle = flippers.right.prevAngle + (flippers.right.endAngle - flippers.right.prevAngle) * frac;
       for (let bi = 0; bi < balls.length; bi++) {
         const b = balls[bi];
         if (b.onRamp || b.lockHold > 0) continue;
