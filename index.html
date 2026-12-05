@@ -924,7 +924,7 @@
   const LANE_RIGHT = 402;
   const PLAY_CX = (PLAY_LEFT + PLAY_RIGHT) * 0.5; // 193
   const BALL_R = 11;
-  const GRAVITY = 920;
+  const GRAVITY = 1090;
   const MAX_SPEED = 1480;
   const SUBSTEPS = 8;
   const FEVER_STEP = 50000;
@@ -1702,13 +1702,13 @@
 
   const flippers = {
     left: {
-      px: 114, py: 634, len: 67,
+      px: 114, py: 634, len: 63,
       restAngle: 0.49, activeAngle: -0.54,
       angle: 0.49, prevAngle: 0.49, omega: 0,
       pressed: false, rBase: 10, rTip: 6.5
     },
     right: {
-      px: 272, py: 634, len: 67,
+      px: 272, py: 634, len: 63,
       restAngle: Math.PI - 0.49, activeAngle: Math.PI + 0.54,
       angle: Math.PI - 0.49, prevAngle: Math.PI - 0.49, omega: 0,
       pressed: false, rBase: 10, rTip: 6.5
@@ -2524,7 +2524,7 @@
 
       if (rvn < 0) {
         const swingUp = isLeft ? (f.omega < -1.5) : (f.omega > 1.5);
-        const rest = swingUp ? 0.58 : 0.28;
+        const rest = swingUp ? 0.58 : 0.42;
         const j = -(1 + rest) * rvn;
         b.vx += nx * j;
         b.vy += ny * j;
