@@ -1201,7 +1201,12 @@
         combo_10: 'sfx/combo-10.mp3',
         near_miss: 'sfx/near-miss.mp3',
         mission_clear: 'sfx/mission-clear.mp3',
-        roll_tick: 'sfx/roll-tick.mp3'
+        roll_tick: 'sfx/roll-tick.mp3',
+        wall_1: 'sfx/wall-1.mp3',
+        wall_2: 'sfx/wall-2.mp3',
+        wall_3: 'sfx/wall-3.mp3',
+        plunger_tick: 'sfx/plunger-tick.mp3',
+        fever_note: 'sfx/fever-note.mp3'
       };
 
       this.variantPools = {
@@ -1209,7 +1214,8 @@
         flipper: ['flipper_1', 'flipper_2'],
         spinner: ['spinner_1', 'spinner_2'],
         drop: ['drop_1', 'drop_2'],
-        slingshot: ['slingshot_1', 'slingshot_2']
+        slingshot: ['slingshot_1', 'slingshot_2'],
+        wall: ['wall_1', 'wall_2', 'wall_3']
       };
     }
 
@@ -1217,7 +1223,8 @@
       if (this.loadingStarted || !this.ctx || typeof fetch !== 'function') return;
       this.loadingStarted = true;
       const priority = [
-        'flipper_1', 'launch', 'bumper_1', 'slingshot_1', 'rollover', 'drop_1', 'spinner_1', 'roll_tick',
+        'flipper_1', 'launch', 'plunger_tick', 'wall_1', 'bumper_1', 'slingshot_1', 'rollover', 'drop_1', 'spinner_1', 'roll_tick',
+        'wall_2', 'wall_3', 'fever_note',
         'bumper_2', 'bumper_3', 'flipper_2', 'slingshot_2', 'drop_2', 'spinner_2', 'drop_clear',
         'jackpot', 'drain', 'kickback', 'ball_saved', 'lock', 'multiball', 'magnet', 'laser',
         'overdrive', 'ramp_climb', 'ramp_warp', 'mystery', 'pulse_peak', 'skill_shot',
@@ -1545,6 +1552,7 @@
       this.lastWallTime = now;
       const clampedInt = Math.max(0.06, Math.min(1, intensity));
       if (clampedInt < 0.2) return;
+      if (this.playSample('wall', x, 0.28 + clampedInt * 0.55, 0.85 + clampedInt * 0.55)) return;
       this.playToneFallback(x, 210 + clampedInt * 260, 95, 0.048, 0.03 + clampedInt * 0.14, 'sine');
     }
 
@@ -1553,6 +1561,8 @@
       const step = Math.floor(pull * 10);
       if (step === this.lastTickPull) return;
       this.lastTickPull = step;
+      const p = Math.max(0, Math.min(1, pull));
+      if (this.playSample('plunger_tick', 385, 0.24 + p * 0.34, 0.82 + p * 0.68)) return;
       this.playToneFallback(385, 220 + step * 35, 220 + step * 35, 0.018, 0.045, 'square');
     }
 
@@ -1623,6 +1633,7 @@
         const freq = this.feverArp[this.feverStepIdx % this.feverArp.length];
         const panX = PLAY_LEFT + ((this.feverStepIdx % 8) / 7) * (PLAY_RIGHT - PLAY_LEFT);
         this.feverStepIdx++;
+        if (this.playSample('fever_note', panX, 0.38, freq / 440)) return;
         const now = this.ctx.currentTime;
         const dest = this.createPanNode(panX, 0.18);
         const osc = this.ctx.createOscillator();
