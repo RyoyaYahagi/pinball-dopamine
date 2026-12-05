@@ -201,8 +201,7 @@
     text-align: center;
     background: radial-gradient(circle at 50% 35%, rgba(16, 22, 54, 0.94), rgba(5, 6, 15, 0.97));
     border-radius: 18px;
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
+
     transition: opacity 0.22s ease;
     z-index: 10;
     overflow-y: auto;
@@ -1168,41 +1167,41 @@
 
       // 35 Lumina SFX WAV assets (including multi-variant pools)
       this.sfxManifest = {
-        bumper_1: 'sfx/bumper.wav',
-        bumper_2: 'sfx/bumper-2.wav',
-        bumper_3: 'sfx/bumper-3.wav',
-        flipper_1: 'sfx/flipper.wav',
-        flipper_2: 'sfx/flipper-2.wav',
-        spinner_1: 'sfx/spinner.wav',
-        spinner_2: 'sfx/spinner-2.wav',
-        drop_1: 'sfx/drop.wav',
-        drop_2: 'sfx/drop-2.wav',
-        drop_clear: 'sfx/drop-clear.wav',
-        slingshot_1: 'sfx/slingshot.wav',
-        slingshot_2: 'sfx/slingshot-2.wav',
-        jackpot: 'sfx/jackpot.wav',
-        laser: 'sfx/laser.wav',
-        overdrive: 'sfx/overdrive.wav',
-        magnet: 'sfx/magnet.wav',
-        launch: 'sfx/launch.wav',
-        drain: 'sfx/drain.wav',
-        rollover: 'sfx/rollover.wav',
-        lock: 'sfx/lock.wav',
-        multiball: 'sfx/multiball.wav',
-        kickback: 'sfx/kickback.wav',
-        ball_saved: 'sfx/ball-saved.wav',
-        ramp_climb: 'sfx/ramp-climb.wav',
-        ramp_warp: 'sfx/ramp-warp.wav',
-        mystery: 'sfx/mystery.wav',
-        pulse_peak: 'sfx/pulse-peak.wav',
-        skill_shot: 'sfx/skill-shot.wav',
-        gameover: 'sfx/gameover.wav',
-        highscore: 'sfx/highscore.wav',
-        combo_5: 'sfx/combo-5.wav',
-        combo_10: 'sfx/combo-10.wav',
-        near_miss: 'sfx/near-miss.wav',
-        mission_clear: 'sfx/mission-clear.wav',
-        roll_tick: 'sfx/roll-tick.wav'
+        bumper_1: 'sfx/bumper.mp3',
+        bumper_2: 'sfx/bumper-2.mp3',
+        bumper_3: 'sfx/bumper-3.mp3',
+        flipper_1: 'sfx/flipper.mp3',
+        flipper_2: 'sfx/flipper-2.mp3',
+        spinner_1: 'sfx/spinner.mp3',
+        spinner_2: 'sfx/spinner-2.mp3',
+        drop_1: 'sfx/drop.mp3',
+        drop_2: 'sfx/drop-2.mp3',
+        drop_clear: 'sfx/drop-clear.mp3',
+        slingshot_1: 'sfx/slingshot.mp3',
+        slingshot_2: 'sfx/slingshot-2.mp3',
+        jackpot: 'sfx/jackpot.mp3',
+        laser: 'sfx/laser.mp3',
+        overdrive: 'sfx/overdrive.mp3',
+        magnet: 'sfx/magnet.mp3',
+        launch: 'sfx/launch.mp3',
+        drain: 'sfx/drain.mp3',
+        rollover: 'sfx/rollover.mp3',
+        lock: 'sfx/lock.mp3',
+        multiball: 'sfx/multiball.mp3',
+        kickback: 'sfx/kickback.mp3',
+        ball_saved: 'sfx/ball-saved.mp3',
+        ramp_climb: 'sfx/ramp-climb.mp3',
+        ramp_warp: 'sfx/ramp-warp.mp3',
+        mystery: 'sfx/mystery.mp3',
+        pulse_peak: 'sfx/pulse-peak.mp3',
+        skill_shot: 'sfx/skill-shot.mp3',
+        gameover: 'sfx/gameover.mp3',
+        highscore: 'sfx/highscore.mp3',
+        combo_5: 'sfx/combo-5.mp3',
+        combo_10: 'sfx/combo-10.mp3',
+        near_miss: 'sfx/near-miss.mp3',
+        mission_clear: 'sfx/mission-clear.mp3',
+        roll_tick: 'sfx/roll-tick.mp3'
       };
 
       this.variantPools = {
@@ -1217,15 +1216,29 @@
     preloadBuffers() {
       if (this.loadingStarted || !this.ctx || typeof fetch !== 'function') return;
       this.loadingStarted = true;
-      Object.entries(this.sfxManifest).forEach(([key, url]) => {
+      const priority = [
+        'flipper_1', 'launch', 'bumper_1', 'slingshot_1', 'rollover', 'drop_1', 'spinner_1', 'roll_tick',
+        'bumper_2', 'bumper_3', 'flipper_2', 'slingshot_2', 'drop_2', 'spinner_2', 'drop_clear',
+        'jackpot', 'drain', 'kickback', 'ball_saved', 'lock', 'multiball', 'magnet', 'laser',
+        'overdrive', 'ramp_climb', 'ramp_warp', 'mystery', 'pulse_peak', 'skill_shot',
+        'combo_5', 'combo_10', 'near_miss', 'mission_clear', 'gameover', 'highscore'
+      ];
+      const queue = priority.filter((k) => this.sfxManifest[k]).map((k) => [k, this.sfxManifest[k]]);
+      const CONCURRENCY = 4;
+      const runWorker = () => {
+        const item = queue.shift();
+        if (!item) return;
+        const [key, url] = item;
         fetch(url)
           .then((res) => (res.ok ? res.arrayBuffer() : null))
           .then((arr) => (arr && this.ctx ? this.ctx.decodeAudioData(arr) : null))
           .then((decoded) => {
             if (decoded) this.buffers.set(key, decoded);
           })
-          .catch(() => {});
-      });
+          .catch(() => {})
+          .finally(runWorker);
+      };
+      for (let i = 0; i < CONCURRENCY; i++) runWorker();
     }
 
     wake(holdMs = 2400) {
@@ -1245,10 +1258,13 @@
       }, Math.max(800, holdMs));
     }
 
-    trackNode(node) {
+    trackNode(node, panner = null) {
       this.activeNodes.add(node);
       node.onended = () => {
         this.activeNodes.delete(node);
+        if (panner && panner !== this.master) {
+          try { panner.disconnect(); } catch (_) {}
+        }
       };
     }
 
@@ -1301,14 +1317,11 @@
       return Math.max(-0.92, Math.min(0.92, norm));
     }
 
-    createPanNode(x, autoDisconnectSec = 0.6) {
+    createPanNode(x) {
       if (this.ctx.createStereoPanner) {
         const panner = this.ctx.createStereoPanner();
         panner.pan.setValueAtTime(this.panFromX(x), this.ctx.currentTime);
         panner.connect(this.master);
-        setTimeout(() => {
-          try { panner.disconnect(); } catch (_) {}
-        }, Math.ceil(autoDisconnectSec * 1000) + 80);
         return panner;
       }
       return this.master;
@@ -1340,7 +1353,7 @@
       gain.gain.setValueAtTime(Math.max(0.04, Math.min(1.5, volume)), now);
       srcNode.connect(gain);
       gain.connect(dest);
-      this.trackNode(srcNode);
+      this.trackNode(srcNode, dest);
       srcNode.start(now);
       return true;
     }
@@ -1360,7 +1373,7 @@
       gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
       osc.connect(gain);
       gain.connect(dest);
-      this.trackNode(osc);
+      this.trackNode(osc, dest);
       osc.start(now);
       osc.stop(now + dur + 0.01);
     }
@@ -1574,7 +1587,7 @@
         leadGain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
         leadOsc.connect(leadGain);
         leadGain.connect(leadDest);
-        this.trackNode(leadOsc);
+        this.trackNode(leadOsc, leadDest);
         leadOsc.start(now);
         leadOsc.stop(now + dur + 0.015);
 
@@ -1621,7 +1634,7 @@
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.105);
         osc.connect(gain);
         gain.connect(dest);
-        this.trackNode(osc);
+        this.trackNode(osc, dest);
         osc.start(now);
         osc.stop(now + 0.11);
       }
@@ -3259,27 +3272,8 @@
   function drawTableBackground() {
     const th = getActiveTheme();
     const feverOn = state.feverTimer > 0;
-    const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
-    if (feverOn) {
-      bgGrad.addColorStop(0, '#2a0c3a');
-      bgGrad.addColorStop(0.5, '#190826');
-      bgGrad.addColorStop(1, '#0d0517');
-    } else {
-      bgGrad.addColorStop(0, th.tableTop);
-      bgGrad.addColorStop(0.5, th.tableMid);
-      bgGrad.addColorStop(1, th.tableBot);
-    }
-    ctx.fillStyle = bgGrad;
-    ctx.fillRect(0, 0, W, H);
-
-    ctx.strokeStyle = feverOn ? 'rgba(255, 46, 151, 0.08)' : th.grid;
-    ctx.lineWidth = 1;
-    for (let x = 28; x < PLAY_RIGHT; x += 28) {
-      ctx.beginPath(); ctx.moveTo(x, 40); ctx.lineTo(x, H); ctx.stroke();
-    }
-    for (let y = 40; y < H; y += 28) {
-      ctx.beginPath(); ctx.moveTo(PLAY_LEFT, y); ctx.lineTo(PLAY_RIGHT, y); ctx.stroke();
-    }
+    rebuildStaticLayer();
+    ctx.drawImage(staticCanvas, 0, 0, W, H);
 
     // Mini-Mission Bar at top-center (D-1)
     if (state.mode === 'playing') {
@@ -3397,14 +3391,7 @@
     ctx.fillText(saverOn ? `${Math.ceil(state.ballSaverTimer)}s` : 'SAVE', 0, 0.5);
     ctx.restore();
 
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.03)';
-    ctx.fillRect(PLAY_RIGHT, 208, LANE_RIGHT - PLAY_RIGHT, 534);
 
-    const drainGrad = ctx.createLinearGradient(0, H - 48, 0, H);
-    drainGrad.addColorStop(0, 'rgba(255, 46, 151, 0)');
-    drainGrad.addColorStop(1, 'rgba(255, 46, 151, 0.22)');
-    ctx.fillStyle = drainGrad;
-    ctx.fillRect(108, H - 48, 170, 48);
   }
 
   function drawLaserPost() {
@@ -3428,22 +3415,16 @@
   function drawRamp() {
     const th = getActiveTheme();
     ctx.save();
-    ctx.beginPath();
-    ctx.moveTo(ramp.p0.x, ramp.p0.y);
-    ctx.bezierCurveTo(ramp.p1.x, ramp.p1.y, ramp.p2.x, ramp.p2.y, ramp.p3.x, ramp.p3.y);
-    ctx.strokeStyle = ramp.flash > 0.1 ? th.primary : 'rgba(255, 255, 255, 0.16)';
-    ctx.lineWidth = 18;
-    ctx.lineCap = 'round';
-    ctx.stroke();
-
-    ctx.beginPath();
-    ctx.moveTo(ramp.p0.x, ramp.p0.y);
-    ctx.bezierCurveTo(ramp.p1.x, ramp.p1.y, ramp.p2.x, ramp.p2.y, ramp.p3.x, ramp.p3.y);
-    ctx.strokeStyle = th.primary;
-    ctx.setLineDash([6, 8]);
-    ctx.lineWidth = 2;
-    ctx.stroke();
-    ctx.setLineDash([]);
+    if (ramp.flash > 0.1) {
+      ctx.beginPath();
+      ctx.moveTo(ramp.p0.x, ramp.p0.y);
+      ctx.bezierCurveTo(ramp.p1.x, ramp.p1.y, ramp.p2.x, ramp.p2.y, ramp.p3.x, ramp.p3.y);
+      ctx.strokeStyle = th.primary;
+      ctx.globalAlpha = ramp.flash * 0.75;
+      ctx.lineWidth = 18; ctx.lineCap = 'round';
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
 
     const pulse = 0.55 + 0.45 * Math.sin(performance.now() * 0.008);
     ctx.globalAlpha = pulse;
@@ -3601,18 +3582,7 @@
 
   function drawWalls() {
     const th = getActiveTheme();
-    const feverOn = state.feverTimer > 0;
     ctx.save();
-    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    for (let i = 0; i < walls.length; i++) {
-      const w = walls[i];
-      ctx.beginPath();
-      ctx.moveTo(w.x1, w.y1); ctx.lineTo(w.x2, w.y2);
-      ctx.strokeStyle = w.kind === 'guide' ? (feverOn ? th.accent : th.secondary) : (feverOn ? th.secondary : th.primary);
-      ctx.lineWidth = 4;
-      ctx.shadowColor = ctx.strokeStyle; ctx.shadowBlur = 9;
-      ctx.stroke();
-    }
     ctx.beginPath();
     ctx.moveTo(oneWayGate.x1, oneWayGate.y1); ctx.lineTo(oneWayGate.x2, oneWayGate.y2);
     ctx.strokeStyle = state.gateClosed ? th.primary : 'rgba(255, 255, 255, 0.16)';
@@ -3652,17 +3622,7 @@
       ctx.restore();
     }
 
-    ctx.save();
-    ctx.lineCap = 'round';
-    for (let i = 0; i < rolloverPosts.length; i++) {
-      const p = rolloverPosts[i];
-      ctx.beginPath();
-      ctx.moveTo(p.x1, p.y1); ctx.lineTo(p.x2, p.y2);
-      ctx.strokeStyle = '#d9e6ff'; ctx.lineWidth = p.r * 2;
-      ctx.shadowColor = th.primary; ctx.shadowBlur = 8;
-      ctx.stroke();
-    }
-    ctx.restore();
+
   }
 
   function drawBumpers() {
@@ -3857,10 +3817,10 @@
       ctx.save();
       ctx.beginPath();
       ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2);
+      ctx.globalCompositeOperation = 'lighter';
       ctx.strokeStyle = r.color;
-      ctx.globalAlpha = alpha;
+      ctx.globalAlpha = alpha * 0.9;
       ctx.lineWidth = r.lineWidth * alpha;
-      ctx.shadowColor = r.color; ctx.shadowBlur = 12;
       ctx.stroke();
       ctx.restore();
     }
@@ -4000,9 +3960,100 @@
   }
 
   // ============================
-  // Responsive Canvas Sizing
+  // Offscreen Static Layer Cache & Responsive Canvas Sizing
   // ============================
   let dpr = 1;
+  const staticCanvas = document.createElement('canvas');
+  const sctx = staticCanvas.getContext('2d');
+  let staticCacheKey = '';
+  let idleRenderNeeded = true;
+
+  function rebuildStaticLayer() {
+    const feverOn = state.feverTimer > 0;
+    const key = `${prefs.layout}|${prefs.theme}|${feverOn ? 1 : 0}|${dpr}`;
+    if (key === staticCacheKey) return;
+    staticCacheKey = key;
+
+    staticCanvas.width = Math.round(W * dpr);
+    staticCanvas.height = Math.round(H * dpr);
+    sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const th = getActiveTheme();
+    const bgGrad = sctx.createLinearGradient(0, 0, 0, H);
+    if (feverOn) {
+      bgGrad.addColorStop(0, '#2a0c3a');
+      bgGrad.addColorStop(0.5, '#190826');
+      bgGrad.addColorStop(1, '#0d0517');
+    } else {
+      bgGrad.addColorStop(0, th.tableTop);
+      bgGrad.addColorStop(0.5, th.tableMid);
+      bgGrad.addColorStop(1, th.tableBot);
+    }
+    sctx.fillStyle = bgGrad;
+    sctx.fillRect(0, 0, W, H);
+
+    // Cached 39 grid lines
+    sctx.strokeStyle = feverOn ? 'rgba(255, 46, 151, 0.08)' : th.grid;
+    sctx.lineWidth = 1;
+    sctx.beginPath();
+    for (let x = 28; x < PLAY_RIGHT; x += 28) {
+      sctx.moveTo(x, 40); sctx.lineTo(x, H);
+    }
+    for (let y = 40; y < H; y += 28) {
+      sctx.moveTo(PLAY_LEFT, y); sctx.lineTo(PLAY_RIGHT, y);
+    }
+    sctx.stroke();
+
+    // Cached plunger lane & drain glow
+    sctx.fillStyle = 'rgba(255, 255, 255, 0.03)';
+    sctx.fillRect(PLAY_RIGHT, 208, LANE_RIGHT - PLAY_RIGHT, 534);
+    const drainGrad = sctx.createLinearGradient(0, H - 48, 0, H);
+    drainGrad.addColorStop(0, 'rgba(255, 46, 151, 0)');
+    drainGrad.addColorStop(1, 'rgba(255, 46, 151, 0.22)');
+    sctx.fillStyle = drainGrad;
+    sctx.fillRect(108, H - 48, 170, 48);
+
+    // Cached base ramp rail
+    sctx.save();
+    sctx.beginPath();
+    sctx.moveTo(ramp.p0.x, ramp.p0.y);
+    sctx.bezierCurveTo(ramp.p1.x, ramp.p1.y, ramp.p2.x, ramp.p2.y, ramp.p3.x, ramp.p3.y);
+    sctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+    sctx.lineWidth = 18; sctx.lineCap = 'round';
+    sctx.stroke();
+    sctx.strokeStyle = th.primary;
+    sctx.setLineDash([6, 8]); sctx.lineWidth = 2;
+    sctx.stroke();
+    sctx.setLineDash([]);
+    sctx.restore();
+
+    // Cached 30 shadowed neon walls
+    sctx.save();
+    sctx.lineCap = 'round'; sctx.lineJoin = 'round'; sctx.lineWidth = 4;
+    for (let i = 0; i < walls.length; i++) {
+      const w = walls[i];
+      sctx.beginPath();
+      sctx.moveTo(w.x1, w.y1); sctx.lineTo(w.x2, w.y2);
+      sctx.strokeStyle = w.kind === 'guide' ? (feverOn ? th.accent : th.secondary) : (feverOn ? th.secondary : th.primary);
+      sctx.shadowColor = sctx.strokeStyle; sctx.shadowBlur = 9;
+      sctx.stroke();
+    }
+    sctx.restore();
+
+    // Cached 4 shadowed rollover posts
+    sctx.save();
+    sctx.lineCap = 'round'; sctx.strokeStyle = '#d9e6ff';
+    sctx.shadowColor = th.primary; sctx.shadowBlur = 8;
+    for (let i = 0; i < rolloverPosts.length; i++) {
+      const p = rolloverPosts[i];
+      sctx.beginPath();
+      sctx.moveTo(p.x1, p.y1); sctx.lineTo(p.x2, p.y2);
+      sctx.lineWidth = p.r * 2;
+      sctx.stroke();
+    }
+    sctx.restore();
+  }
+
   function resizeCanvas() {
     const rect = stageWrap.getBoundingClientRect();
     const availW = Math.max(200, rect.width);
@@ -4010,12 +4061,14 @@
     const aspect = W / H;
     let displayW = availW, displayH = displayW / aspect;
     if (displayH > availH) { displayH = availH; displayW = displayH * aspect; }
-    dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    dpr = Math.min(window.devicePixelRatio || 1, 2.0);
     canvas.style.width = `${Math.floor(displayW)}px`;
     canvas.style.height = `${Math.floor(displayH)}px`;
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    staticCacheKey = '';
+    idleRenderNeeded = true;
   }
   window.addEventListener('resize', resizeCanvas);
   resizeCanvas();
@@ -4046,6 +4099,8 @@
     perkDesc.textContent = PERK_DESCS[prefs.perk];
     applyThemeCSS();
     buildLayout(prefs.layout);
+    staticCacheKey = '';
+    idleRenderNeeded = true;
     updateHUD();
   }
 
@@ -4354,7 +4409,10 @@
     const realDt = Math.min(1 / 30, Math.max(0.001, (now - lastTime) / 1000));
     lastTime = now;
     update(realDt);
-    render();
+    if (state.mode === 'playing' || state.mode === 'draining' || idleRenderNeeded) {
+      render();
+      idleRenderNeeded = false;
+    }
     requestAnimationFrame(frame);
   }
 
